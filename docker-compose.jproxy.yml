@@ -1,0 +1,30 @@
+services:
+  jproxy:
+    build:
+      context: .
+      dockerfile: Dockerfile.jproxy
+    image: jproxy:latest
+    container_name: jproxy
+    restart: unless-stopped
+    ports:
+      - "8888:8888"
+      - "18790:18790"
+    volumes:
+      - jproxy_data:/tmp/jproxy
+      - ./config/jproxy.sample.json:/config/config.json:ro
+    environment:
+      - JPROXY_LOG_LEVEL=${JPROXY_LOG_LEVEL:-INFO}
+      - JPROXY_LOG_DIR=${JPROXY_LOG_DIR:-/tmp/jproxy}
+      - JPROXY_ALLOW_REMOTE_CLIENTS=${JPROXY_ALLOW_REMOTE_CLIENTS:-true}
+      - JPROXY_ENABLE_SSH_WATCHER=${JPROXY_ENABLE_SSH_WATCHER:-true}
+    stop_grace_period: 10s
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8888"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  jproxy_data:
+    driver: local

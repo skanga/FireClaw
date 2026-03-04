@@ -1,0 +1,33 @@
+<configuration>
+  <property name="LOG_LEVEL" value="${log.level:-INFO}"/>
+  <property name="LOG_DIR" value="${log.dir:-${java.io.tmpdir:-.}/jproxy}"/>
+  <property name="APP_LOG_MAX_BYTES" value="${app.log.max_bytes:-10485760}"/>
+  <property name="APP_LOG_BACKUPS" value="${app.log.backups:-3}"/>
+
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <appender name="APP_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_DIR}/monitor.log</file>
+    <append>true</append>
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+    </encoder>
+    <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+      <fileNamePattern>${LOG_DIR}/monitor.log.%i</fileNamePattern>
+      <minIndex>1</minIndex>
+      <maxIndex>${APP_LOG_BACKUPS}</maxIndex>
+    </rollingPolicy>
+    <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+      <maxFileSize>${APP_LOG_MAX_BYTES}</maxFileSize>
+    </triggeringPolicy>
+  </appender>
+
+  <root level="${LOG_LEVEL}">
+    <appender-ref ref="STDOUT"/>
+    <appender-ref ref="APP_FILE"/>
+  </root>
+</configuration>

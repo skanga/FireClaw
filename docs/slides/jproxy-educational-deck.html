@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JProxy Educational Deck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #07130f;
+            --bg-alt: #0f241d;
+            --panel: rgba(12, 33, 27, 0.84);
+            --line: rgba(98, 176, 147, 0.35);
+            --text: #ecfff6;
+            --muted: #b8d7cb;
+            --accent: #38d99f;
+            --accent-2: #ffbf67;
+            --title-size: clamp(1.55rem, 5.1vw, 3.9rem);
+            --h2-size: clamp(1.2rem, 3.3vw, 2.45rem);
+            --h3-size: clamp(0.95rem, 2vw, 1.35rem);
+            --body-size: clamp(0.76rem, 1.3vw, 1.04rem);
+            --small-size: clamp(0.62rem, 0.95vw, 0.82rem);
+            --pad: clamp(1rem, 4vw, 3.5rem);
+            --gap: clamp(0.45rem, 1.7vw, 1.35rem);
+            --radius: clamp(10px, 1.1vw, 16px);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; overflow-x: hidden; }
+        html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+        body {
+            font-family: "Sora", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 14%, rgba(56, 217, 159, 0.17), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(255, 191, 103, 0.14), transparent 42%),
+                linear-gradient(165deg, #04100d, #071710 44%, #08130f);
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            position: relative;
+            border-bottom: 1px solid rgba(56, 217, 159, 0.12);
+        }
+
+        .content {
+            flex: 1;
+            max-height: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: var(--gap);
+            padding: var(--pad);
+            position: relative;
+            z-index: 2;
+        }
+
+        .eyebrow {
+            font-family: "IBM Plex Mono", monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-size: var(--small-size);
+            color: var(--accent);
+        }
+
+        h1, h2, h3 { line-height: 1.06; letter-spacing: -0.015em; }
+        h1 { font-size: var(--title-size); max-width: 18ch; }
+        h2 { font-size: var(--h2-size); max-width: 24ch; }
+        h3 { font-size: var(--h3-size); }
+        p, li { font-size: var(--body-size); line-height: 1.43; color: var(--muted); }
+
+        .line {
+            width: min(46vw, 360px);
+            height: 3px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+
+        .chips { display: flex; flex-wrap: wrap; gap: clamp(0.3rem, 0.8vw, 0.55rem); }
+        .chip {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: var(--small-size);
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 191, 103, 0.4);
+            background: rgba(65, 45, 16, 0.38);
+            color: #ffe3b8;
+        }
+
+        .bullets { list-style: none; display: grid; gap: clamp(0.34rem, 1vh, 0.82rem); max-width: 90ch; }
+        .bullets li { display: flex; gap: 0.55rem; }
+        .bullets li::before {
+            content: ">";
+            color: var(--accent-2);
+            font-family: "IBM Plex Mono", monospace;
+            flex: 0 0 auto;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.45rem, 1.2vw, 0.85rem); width: min(92vw, 1040px); }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.45rem, 1.1vw, 0.8rem); width: min(92vw, 1040px); }
+
+        .card {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: linear-gradient(155deg, rgba(14, 36, 30, 0.92), rgba(8, 22, 17, 0.8));
+            padding: clamp(0.62rem, 1.25vw, 0.95rem);
+            overflow: hidden;
+        }
+
+        .kicker {
+            font-family: "IBM Plex Mono", monospace;
+            font-size: var(--small-size);
+            color: var(--accent-2);
+            margin-bottom: 0.22rem;
+        }
+
+        .graphic {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: linear-gradient(160deg, rgba(10, 30, 23, 0.9), rgba(7, 20, 16, 0.85));
+            padding: clamp(0.55rem, 1.2vw, 0.9rem);
+            width: min(92vw, 1040px);
+            overflow: hidden;
+        }
+
+        svg { width: 100%; height: auto; max-height: min(47vh, 360px); }
+
+        .code {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(4, 13, 10, 0.9);
+            font-family: "IBM Plex Mono", monospace;
+            font-size: clamp(0.66rem, 1.04vw, 0.88rem);
+            line-height: 1.35;
+            color: #dbffe9;
+            padding: clamp(0.65rem, 1.2vw, 0.95rem);
+            width: min(92vw, 1020px);
+            white-space: pre-wrap;
+        }
+
+        .progress { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,0.08); z-index: 1000; }
+        .progress > div { width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s ease; }
+
+        .dots { position: fixed; top: 50%; right: clamp(0.5rem, 1.7vw, 1rem); transform: translateY(-50%); display: grid; gap: 0.4rem; z-index: 1000; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(184, 215, 203, 0.8); background: rgba(7, 21, 16, 0.8); cursor: pointer; }
+        .dot.active { background: var(--accent); border-color: var(--accent); transform: scale(1.18); }
+
+        .hint {
+            position: fixed;
+            left: clamp(0.6rem, 1.7vw, 1rem);
+            bottom: clamp(0.4rem, 1.1vw, 0.7rem);
+            z-index: 1000;
+            font-family: "IBM Plex Mono", monospace;
+            font-size: var(--small-size);
+            color: rgba(184, 215, 203, 0.9);
+            border: 1px solid rgba(98, 176, 147, 0.3);
+            background: rgba(8, 18, 15, 0.7);
+            border-radius: 999px;
+            padding: 0.22rem 0.5rem;
+        }
+
+        .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
+        .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 900px) {
+            .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 700px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-height: 700px) {
+            :root {
+                --pad: clamp(0.72rem, 3vw, 1.8rem);
+                --gap: clamp(0.35rem, 1.2vw, 0.9rem);
+                --title-size: clamp(1.25rem, 4.6vw, 2.45rem);
+                --h2-size: clamp(1rem, 3vw, 1.8rem);
+            }
+        }
+
+        @media (max-height: 600px) {
+            .dots, .hint { display: none; }
+            :root { --body-size: clamp(0.68rem, 1.2vw, 0.92rem); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+            html { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><div id="bar"></div></div>
+<nav class="dots" id="dots" aria-label="Slide navigation"></nav>
+<div class="hint">Arrows/Space/Scroll/Swipe</div>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Educational deck</p>
+        <h1 class="reveal">JProxy Deep Dive: Architecture, Security Signals, and Operations</h1>
+        <div class="line reveal"></div>
+        <p class="reveal">A longer walkthrough designed for onboarding, engineering demos, and security architecture reviews.</p>
+        <div class="chips reveal">
+            <span class="chip">HTTP/HTTPS interception</span>
+            <span class="chip">Gateway TCP proxy</span>
+            <span class="chip">MITM TLS mode</span>
+            <span class="chip">JSONL threat logs</span>
+            <span class="chip">Rule-based rewriting</span>
+        </div>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Roadmap</p>
+        <h2 class="reveal">Session Outline</h2>
+        <ul class="bullets reveal">
+            <li>Project goals and threat-monitoring value proposition.</li>
+            <li>System architecture and runtime component boundaries.</li>
+            <li>Traffic lifecycle: rewrite, scan, dedup, log, retrieve.</li>
+            <li>MITM/no-MITM modes and operational safety controls.</li>
+            <li>Testing strategy, deployment model, and demo flow.</li>
+            <li>Takeaways and extension opportunities.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">System map</p>
+        <h2 class="reveal">How JProxy Sits in the Request Path</h2>
+        <div class="graphic reveal">
+            <svg viewBox="0 0 1100 360" role="img" aria-label="JProxy network map">
+                <defs>
+                    <linearGradient id="g1" x1="0" x2="1">
+                        <stop offset="0%" stop-color="#38d99f"/>
+                        <stop offset="100%" stop-color="#ffbf67"/>
+                    </linearGradient>
+                </defs>
+                <rect x="30" y="120" width="180" height="110" rx="14" fill="#112f26" stroke="#4eb993" stroke-width="2"/>
+                <text x="120" y="170" fill="#ecfff6" text-anchor="middle" font-size="20" font-family="Sora">Client</text>
+                <text x="120" y="198" fill="#b8d7cb" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">curl / app / browser</text>
+
+                <rect x="290" y="70" width="250" height="230" rx="16" fill="#102a22" stroke="#4eb993" stroke-width="2"/>
+                <text x="415" y="104" fill="#ecfff6" text-anchor="middle" font-size="22" font-family="Sora">JProxy Runtime</text>
+                <text x="415" y="132" fill="#b8d7cb" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">ProxyServer + GatewayProxy</text>
+                <rect x="320" y="152" width="190" height="42" rx="8" fill="#0d211b" stroke="#3aa77f"/>
+                <text x="415" y="178" fill="#d9ffec" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">RequestRewriter + ThreatRules</text>
+                <rect x="320" y="206" width="190" height="42" rx="8" fill="#0d211b" stroke="#3aa77f"/>
+                <text x="415" y="232" fill="#d9ffec" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">ThreatStore + Logger</text>
+
+                <rect x="635" y="75" width="190" height="95" rx="14" fill="#112f26" stroke="#4eb993" stroke-width="2"/>
+                <text x="730" y="126" fill="#ecfff6" text-anchor="middle" font-size="18" font-family="Sora">Target API</text>
+                <text x="730" y="148" fill="#b8d7cb" text-anchor="middle" font-size="13" font-family="IBM Plex Mono">HTTP/HTTPS upstream</text>
+
+                <rect x="635" y="205" width="190" height="95" rx="14" fill="#112f26" stroke="#4eb993" stroke-width="2"/>
+                <text x="730" y="255" fill="#ecfff6" text-anchor="middle" font-size="18" font-family="Sora">Gateway Target</text>
+                <text x="730" y="276" fill="#b8d7cb" text-anchor="middle" font-size="13" font-family="IBM Plex Mono">TCP destination</text>
+
+                <rect x="900" y="120" width="170" height="110" rx="14" fill="#2f2612" stroke="#d2a85d" stroke-width="2"/>
+                <text x="985" y="170" fill="#fff3dd" text-anchor="middle" font-size="20" font-family="Sora">Logs</text>
+                <text x="985" y="196" fill="#ffe3b8" text-anchor="middle" font-size="13" font-family="IBM Plex Mono">threats.jsonl / jproxy.log</text>
+
+                <path d="M210 176 L290 176" stroke="url(#g1)" stroke-width="4" marker-end="url(#arrow)"/>
+                <path d="M540 130 L635 122" stroke="url(#g1)" stroke-width="4" marker-end="url(#arrow)"/>
+                <path d="M540 246 L635 252" stroke="url(#g1)" stroke-width="4" marker-end="url(#arrow)"/>
+                <path d="M825 176 L900 176" stroke="url(#g1)" stroke-width="4" marker-end="url(#arrow)"/>
+                <defs>
+                    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                        <polygon points="0 0, 8 3, 0 6" fill="#77dcb6"/>
+                    </marker>
+                </defs>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Components</p>
+        <h2 class="reveal">Runtime Services at a Glance</h2>
+        <div class="grid-3 reveal">
+            <article class="card"><p class="kicker">ProxyServer</p><h3>HTTP/HTTPS handling</h3><p>MITM-capable interception and inspection for decrypted HTTPS payloads.</p></article>
+            <article class="card"><p class="kicker">GatewayProxy</p><h3>TCP forwarding</h3><p>Bidirectional stream relay between local and target gateway ports.</p></article>
+            <article class="card"><p class="kicker">SshWatcher</p><h3>Host activity signals</h3><p>Polls local socket table and emits SSH_CONNECT threat events.</p></article>
+            <article class="card"><p class="kicker">ThreatRules</p><h3>Detection patterns</h3><p>Regex-based EXFIL and INJECTION matching across protocol contexts.</p></article>
+            <article class="card"><p class="kicker">RequestRewriter</p><h3>Policy actions</h3><p>Conditionally mutates headers/query params in connect/request stages.</p></article>
+            <article class="card"><p class="kicker">ThreatStore</p><h3>Retrieval interface</h3><p>Reads recent events for CLI commands and downstream automation.</p></article>
+        </div>
+    </div>
+</section>
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Pipeline</p>
+        <h2 class="reveal">Threat Processing Lifecycle</h2>
+        <div class="graphic reveal">
+            <svg viewBox="0 0 1120 320" role="img" aria-label="Threat processing timeline">
+                <line x1="80" y1="160" x2="1040" y2="160" stroke="#3ba980" stroke-width="4"/>
+                <g>
+                    <circle cx="120" cy="160" r="34" fill="#112f26" stroke="#64c6a1" stroke-width="2"/>
+                    <text x="120" y="165" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Ingress</text>
+                    <text x="120" y="220" fill="#b8d7cb" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">proxy/gateway</text>
+                </g>
+                <g>
+                    <circle cx="300" cy="160" r="34" fill="#112f26" stroke="#64c6a1" stroke-width="2"/>
+                    <text x="300" y="165" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Rewrite</text>
+                    <text x="300" y="220" fill="#b8d7cb" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">rule actions</text>
+                </g>
+                <g>
+                    <circle cx="480" cy="160" r="34" fill="#112f26" stroke="#64c6a1" stroke-width="2"/>
+                    <text x="480" y="165" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Scan</text>
+                    <text x="480" y="220" fill="#b8d7cb" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">regex match</text>
+                </g>
+                <g>
+                    <circle cx="660" cy="160" r="34" fill="#112f26" stroke="#64c6a1" stroke-width="2"/>
+                    <text x="660" y="165" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Threat</text>
+                    <text x="660" y="220" fill="#b8d7cb" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">record emit</text>
+                </g>
+                <g>
+                    <circle cx="840" cy="160" r="34" fill="#112f26" stroke="#64c6a1" stroke-width="2"/>
+                    <text x="840" y="165" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Dedup</text>
+                    <text x="840" y="220" fill="#b8d7cb" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">window filter</text>
+                </g>
+                <g>
+                    <circle cx="1020" cy="160" r="34" fill="#2f2612" stroke="#d2a85d" stroke-width="2"/>
+                    <text x="1020" y="165" fill="#fff3dd" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Persist</text>
+                    <text x="1020" y="220" fill="#ffe3b8" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">JSONL + app log</text>
+                </g>
+            </svg>
+        </div>
+        <ul class="bullets reveal">
+            <li>Threat records are stored as structured JSON lines for easy grep, parsing, and automation.</li>
+            <li>CLI commands (<code>status</code>, <code>threats --limit N</code>) pull recent entries for operators.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Modes</p>
+        <h2 class="reveal">MITM and No-MITM Comparison</h2>
+        <div class="grid-2 reveal">
+            <article class="card">
+                <p class="kicker">MITM enabled (default)</p>
+                <h3>Deep HTTPS visibility</h3>
+                <ul class="bullets">
+                    <li>Decrypts HTTPS payloads for content-level threat detection.</li>
+                    <li>Requires trusting generated CA cert (default <code>certs/jproxy-mitm.pem</code>).</li>
+                    <li>Upstream TLS validation remains strict by default.</li>
+                </ul>
+            </article>
+            <article class="card">
+                <p class="kicker">No-MITM mode</p>
+                <h3>Fast initial setup</h3>
+                <ul class="bullets">
+                    <li>No local CA trust changes required.</li>
+                    <li>Good for routing validation and early integration checks.</li>
+                    <li>Start with <code>--no-mitm</code> for tunnel behavior.</li>
+                </ul>
+            </article>
+        </div>
+        <div class="graphic reveal">
+            <svg viewBox="0 0 1100 180" role="img" aria-label="Mode capability bars">
+                <text x="40" y="45" fill="#ecfff6" font-size="14" font-family="IBM Plex Mono">HTTPS payload inspection</text>
+                <rect x="320" y="28" width="680" height="22" rx="11" fill="#203a31"/>
+                <rect x="320" y="28" width="630" height="22" rx="11" fill="#38d99f"/>
+                <text x="960" y="44" fill="#042417" font-size="12" font-family="IBM Plex Mono">MITM</text>
+
+                <text x="40" y="95" fill="#ecfff6" font-size="14" font-family="IBM Plex Mono">Ease of initial setup</text>
+                <rect x="320" y="78" width="680" height="22" rx="11" fill="#203a31"/>
+                <rect x="320" y="78" width="610" height="22" rx="11" fill="#ffbf67"/>
+                <text x="924" y="94" fill="#3f2603" font-size="12" font-family="IBM Plex Mono">No-MITM</text>
+
+                <text x="40" y="145" fill="#ecfff6" font-size="14" font-family="IBM Plex Mono">Best for threat analysis depth</text>
+                <rect x="320" y="128" width="680" height="22" rx="11" fill="#203a31"/>
+                <rect x="320" y="128" width="650" height="22" rx="11" fill="#38d99f"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Policy engine</p>
+        <h2 class="reveal">Request Rewriting: Rule to Action</h2>
+        <div class="grid-2 reveal">
+            <div class="code">{
+  "id": "inject-demo",
+  "when": {
+    "stages": ["request"],
+    "methods": ["GET"],
+    "host_regex": "example\\.com",
+    "path_regex": "^/api"
+  },
+  "actions": [
+    {"type":"header","name":"X-JProxy","mode":"overwrite"},
+    {"type":"query_param","name":"trace","mode":"append"}
+  ]
+}</div>
+            <div class="graphic">
+                <svg viewBox="0 0 520 280" role="img" aria-label="Rewrite transformation">
+                    <rect x="20" y="40" width="190" height="82" rx="12" fill="#112f26" stroke="#64c6a1"/>
+                    <text x="115" y="72" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Incoming request</text>
+                    <text x="115" y="94" fill="#b8d7cb" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">GET /api/items</text>
+
+                    <rect x="165" y="170" width="190" height="82" rx="12" fill="#2f2612" stroke="#d2a85d"/>
+                    <text x="260" y="202" fill="#fff3dd" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Rule action</text>
+                    <text x="260" y="224" fill="#ffe3b8" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">+X-JProxy, +trace</text>
+
+                    <rect x="300" y="40" width="190" height="82" rx="12" fill="#112f26" stroke="#64c6a1"/>
+                    <text x="395" y="72" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Outgoing request</text>
+                    <text x="395" y="94" fill="#b8d7cb" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">GET /api/items?trace=sample</text>
+
+                    <path d="M210 81 L300 81" stroke="#77dcb6" stroke-width="3" marker-end="url(#a)"/>
+                    <path d="M210 110 C230 170, 280 170, 300 110" stroke="#ffbf67" stroke-width="3" fill="none" marker-end="url(#a2)"/>
+                    <defs>
+                        <marker id="a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#77dcb6"/></marker>
+                        <marker id="a2" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ffbf67"/></marker>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+        <ul class="bullets reveal">
+            <li>Modes: <code>set_if_absent</code>, <code>overwrite</code>, and <code>append</code> keep behavior explicit.</li>
+            <li>CONNECT is matchable; query-param mutation is skipped for CONNECT with warnings.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Observability</p>
+        <h2 class="reveal">What a Monitoring Snapshot Looks Like</h2>
+        <div class="grid-2 reveal">
+            <article class="card">
+                <p class="kicker">Recent event mix</p>
+                <svg viewBox="0 0 420 220" role="img" aria-label="Threat mix chart">
+                    <circle cx="110" cy="110" r="70" fill="none" stroke="#223f34" stroke-width="32"/>
+                    <circle cx="110" cy="110" r="70" fill="none" stroke="#38d99f" stroke-width="32" stroke-dasharray="220 440" transform="rotate(-90 110 110)"/>
+                    <circle cx="110" cy="110" r="70" fill="none" stroke="#ffbf67" stroke-width="32" stroke-dasharray="120 440" stroke-dashoffset="-220" transform="rotate(-90 110 110)"/>
+                    <text x="110" y="118" fill="#ecfff6" font-size="20" text-anchor="middle" font-family="IBM Plex Mono">57</text>
+                    <text x="220" y="92" fill="#ecfff6" font-size="14" font-family="IBM Plex Mono">EXFIL: 33</text>
+                    <text x="220" y="120" fill="#ecfff6" font-size="14" font-family="IBM Plex Mono">INJECTION: 18</text>
+                    <text x="220" y="148" fill="#ecfff6" font-size="14" font-family="IBM Plex Mono">SSH_CONNECT: 6</text>
+                </svg>
+            </article>
+            <article class="card">
+                <p class="kicker">Throughput trend</p>
+                <svg viewBox="0 0 420 220" role="img" aria-label="Throughput line chart">
+                    <rect x="40" y="30" width="340" height="150" fill="#0d211b" stroke="#2f5b4a"/>
+                    <polyline points="40,150 90,138 140,145 190,118 240,122 290,95 340,88 380,70" fill="none" stroke="#38d99f" stroke-width="4"/>
+                    <polyline points="40,165 90,160 140,162 190,148 240,144 290,142 340,130 380,126" fill="none" stroke="#ffbf67" stroke-width="3"/>
+                    <text x="40" y="200" fill="#b8d7cb" font-size="11" font-family="IBM Plex Mono">t0</text>
+                    <text x="190" y="200" fill="#b8d7cb" font-size="11" font-family="IBM Plex Mono">t+30s</text>
+                    <text x="350" y="200" fill="#b8d7cb" font-size="11" font-family="IBM Plex Mono">t+60s</text>
+                </svg>
+            </article>
+        </div>
+        <ul class="bullets reveal">
+            <li>Threat logs are newline-delimited JSON for easy ingestion by shell, SIEM, or custom parsers.</li>
+            <li>Operational logs rotate with configurable size and backup counts.</li>
+        </ul>
+    </div>
+</section>
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Quality strategy</p>
+        <h2 class="reveal">Test Lanes and Confidence Levels</h2>
+        <div class="grid-3 reveal">
+            <article class="card"><p class="kicker">Fast lane</p><h3><code>mvn test</code></h3><p>Default unit/component checks for the tight development loop.</p></article>
+            <article class="card"><p class="kicker">E2E lane</p><h3><code>-Pe2e-tests</code></h3><p>System-level behavior and integration verification.</p></article>
+            <article class="card"><p class="kicker">Perf lane</p><h3><code>-Pperf-tests</code></h3><p>Stress and throughput checks including high-concurrency scenarios.</p></article>
+        </div>
+        <div class="graphic reveal">
+            <svg viewBox="0 0 1120 220" role="img" aria-label="Confidence staircase">
+                <rect x="80" y="140" width="260" height="55" fill="#18342b" stroke="#4eb993"/>
+                <text x="210" y="172" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Fast lane</text>
+                <rect x="340" y="110" width="300" height="85" fill="#1f3f33" stroke="#64c6a1"/>
+                <text x="490" y="157" fill="#ecfff6" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">Fast + E2E</text>
+                <rect x="640" y="75" width="360" height="120" fill="#2f2612" stroke="#d2a85d"/>
+                <text x="820" y="143" fill="#fff3dd" text-anchor="middle" font-size="14" font-family="IBM Plex Mono">All tests (release gate)</text>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Configuration model</p>
+        <h2 class="reveal">Layered Overrides and Runtime Defaults</h2>
+        <div class="graphic reveal">
+            <svg viewBox="0 0 1120 300" role="img" aria-label="Configuration precedence layers">
+                <rect x="120" y="220" width="880" height="52" rx="10" fill="#133126" stroke="#4eb993"/>
+                <text x="560" y="252" fill="#ecfff6" text-anchor="middle" font-size="15" font-family="IBM Plex Mono">1. Built-in defaults (safe baseline)</text>
+                <rect x="180" y="165" width="760" height="48" rx="10" fill="#173a2d" stroke="#64c6a1"/>
+                <text x="560" y="194" fill="#ecfff6" text-anchor="middle" font-size="15" font-family="IBM Plex Mono">2. JSON config file (--config)</text>
+                <rect x="240" y="112" width="640" height="45" rx="10" fill="#1e4536" stroke="#79d8b5"/>
+                <text x="560" y="139" fill="#ecfff6" text-anchor="middle" font-size="15" font-family="IBM Plex Mono">3. JPROXY_* environment variables</text>
+                <rect x="300" y="60" width="520" height="42" rx="10" fill="#2f2612" stroke="#d2a85d"/>
+                <text x="560" y="86" fill="#fff3dd" text-anchor="middle" font-size="15" font-family="IBM Plex Mono">4. CLI flags (highest precedence)</text>
+            </svg>
+        </div>
+        <ul class="bullets reveal">
+            <li>Defaults include localhost-only clients, MITM on, strict upstream TLS validation.</li>
+            <li>Environment variables are ideal for container and cloud runtime adjustments.</li>
+            <li>Explicit CLI flags are best for one-off overrides during investigation.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Demo script</p>
+        <h2 class="reveal">Suggested Live Walkthrough (10-12 min)</h2>
+        <div class="grid-2 reveal">
+            <article class="card">
+                <p class="kicker">Step 1</p>
+                <h3>Boot the runtime</h3>
+                <p>Run <code>start</code> and verify <code>status</code> returns RUNNING with PID.</p>
+            </article>
+            <article class="card">
+                <p class="kicker">Step 2</p>
+                <h3>Drive traffic</h3>
+                <p>Use curl through <code>127.0.0.1:8888</code> for HTTP and HTTPS requests.</p>
+            </article>
+            <article class="card">
+                <p class="kicker">Step 3</p>
+                <h3>Show rewrite action</h3>
+                <p>Hit a route matching rewrite predicates and inspect transformed request output.</p>
+            </article>
+            <article class="card">
+                <p class="kicker">Step 4</p>
+                <h3>Inspect threats</h3>
+                <p>Display <code>threats --limit 10</code> and tail the JSONL log file.</p>
+            </article>
+        </div>
+        <div class="code reveal">java -jar target/JProxy-0.0.1.jar start
+curl -v --proxy http://127.0.0.1:8888 https://example.com
+java -jar target/JProxy-0.0.1.jar threats --limit 10
+java -jar target/JProxy-0.0.1.jar stop</div>
+    </div>
+</section>
+
+<section class="slide">
+    <div class="content">
+        <p class="eyebrow reveal">Takeaways</p>
+        <h2 class="reveal">What to Remember About This Project</h2>
+        <ul class="bullets reveal">
+            <li>JProxy unifies interception, mutation, detection, and logging in one practical runtime.</li>
+            <li>The architecture is modular enough to explain and extend component-by-component.</li>
+            <li>Security and safety defaults are explicit, with controlled escape hatches for labs/tests.</li>
+            <li>Test profiles support both rapid dev loops and full confidence release validation.</li>
+            <li>The next design step can be a UI dashboard over threat JSONL telemetry.</li>
+        </ul>
+        <div class="chips reveal">
+            <span class="chip">Long-form technical deck</span>
+            <span class="chip">Graphics-first storytelling</span>
+            <span class="chip">No build step</span>
+            <span class="chip">Single HTML file</span>
+        </div>
+    </div>
+</section>
+
+<script>
+class Deck {
+    constructor() {
+        this.slides = [...document.querySelectorAll(".slide")];
+        this.bar = document.getElementById("bar");
+        this.dotsWrap = document.getElementById("dots");
+        this.current = 0;
+        this.touchY = null;
+        this.buildDots();
+        this.observe();
+        this.bind();
+        this.update();
+    }
+
+    buildDots() {
+        this.slides.forEach((_, i) => {
+            const b = document.createElement("button");
+            b.className = "dot";
+            b.type = "button";
+            b.setAttribute("aria-label", `Go to slide ${i + 1}`);
+            b.addEventListener("click", () => this.go(i));
+            this.dotsWrap.appendChild(b);
+        });
+    }
+
+    observe() {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+                if (e.isIntersecting) e.target.classList.add("visible");
+            });
+        }, { threshold: 0.35 });
+        this.slides.forEach((s) => io.observe(s));
+    }
+
+    bind() {
+        window.addEventListener("scroll", () => this.update(), { passive: true });
+        window.addEventListener("resize", () => this.update());
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); this.go(this.current + 1); }
+            if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); this.go(this.current - 1); }
+            if (e.key === "Home") { e.preventDefault(); this.go(0); }
+            if (e.key === "End") { e.preventDefault(); this.go(this.slides.length - 1); }
+        });
+
+        document.addEventListener("touchstart", (e) => {
+            if (e.touches && e.touches.length > 0) this.touchY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener("touchend", (e) => {
+            if (this.touchY == null || !e.changedTouches || e.changedTouches.length === 0) return;
+            const diff = this.touchY - e.changedTouches[0].clientY;
+            if (Math.abs(diff) > 55) this.go(this.current + (diff > 0 ? 1 : -1));
+            this.touchY = null;
+        }, { passive: true });
+    }
+
+    go(i) {
+        const idx = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides[idx].scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
+
+    update() {
+        const vh = Math.max(window.innerHeight, 1);
+        this.current = Math.max(0, Math.min(Math.round(window.scrollY / vh), this.slides.length - 1));
+        this.bar.style.width = `${((this.current + 1) / this.slides.length) * 100}%`;
+        [...this.dotsWrap.children].forEach((d, i) => d.classList.toggle("active", i === this.current));
+    }
+}
+
+new Deck();
+</script>
+</body>
+</html>

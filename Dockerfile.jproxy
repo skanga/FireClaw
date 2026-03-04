@@ -1,0 +1,25 @@
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        iproute2 \
+        net-tools \
+        netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY target/JProxy-0.0.1.jar /app/JProxy.jar
+COPY config/jproxy.sample.json /config/config.json
+
+EXPOSE 8888 18790
+VOLUME ["/tmp/jproxy"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD sh -c "printf 'GET /_jproxy/health HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' | nc -w 3 127.0.0.1 8888 | grep -q ' 200 '"
+
+RUN useradd -r -u 1001 -g root jproxy \
+    && mkdir -p /tmp/jproxy \
+    && chown -R jproxy:root /tmp/jproxy /config /app
+
+USER jproxy
+
+ENTRYPOINT ["java", "-jar", "/app/JProxy.jar", "start", "--config", "/config/config.json"]
